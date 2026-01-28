@@ -1,0 +1,20 @@
+name: Aras-OS-Windows
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Aras-OS-Sistemi-Baslatiliyor
+        run: |
+          # 1. Uzaktan baglanti icin gerekli dosyayi indir
+          Invoke-WebRequest https://bin.equinox.io/c/4VmD4z7iaB8/ngrok-stable-windows-amd64.zip -OutFile ngrok.zip
+          Expand-Archive ngrok.zip
+          # 2. Windows RDP (Uzak Masaustu) kapisini ac
+          set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -name "fDenyTSConnections" -Value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+          # 3. Sifre belirle (Baglanirken lazim olacak)
+          net user runneradmin Aras123456!
+          # 4. Baglantiyi aktif et
+          ./ngrok/ngrok.exe authtoken SENIN_TOKENIN_BURAYA
+          ./ngrok/ngrok.exe tcp 3389
